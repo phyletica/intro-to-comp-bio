@@ -10,11 +10,11 @@
     ]
   },
   {
-    "objectID": "index.html#lecture-presentations",
-    "href": "index.html#lecture-presentations",
+    "objectID": "index.html#topic-slides",
+    "href": "index.html#topic-slides",
     "title": "Welcome to Intro to Comp Bio",
-    "section": "Lecture Presentations",
-    "text": "Lecture Presentations\n\nView Lecture 1 Slides\nView Lecture 2 Slides\nView Lecture 3 Slides\nView Lecture 4 Slides\nView Lecture 5 Slides\nView Lecture 6 Slides\nView Lecture 7 Slides\nView Lecture 8 Slides\nView Lecture 9 Slides\nView Lecture 10 Slides\nView Lecture 11 Slides\nView Lecture 12 Slides\nView Lecture 13 Slides\nView Lecture 14 Slides",
+    "section": "Topic slides",
+    "text": "Topic slides\n\nTopic 1: Course introduction\nTopic 2: Intro to command line\nTopic 3: Why computational biology?\nTopic 4: Algorithms\nTopic 5: String search\nTopic 6: Sequence alignment\nTopic 7: BLAST\nTopic 8: Sequence evolution\nTopic 9: Subsitution models\nTopic 10: Phylogenetics\nTopic 11: Birth-death models\nTopic 12: SIR models\nTopic 13: Reproducible research\nTopic 14: Hidden Markov models\nTopic 15: Machine learning",
     "crumbs": [
       "Home"
     ]
@@ -24,7 +24,7 @@
     "href": "index.html#lab-exercises",
     "title": "Welcome to Intro to Comp Bio",
     "section": "Lab exercises",
-    "text": "Lab exercises\n\nIntro to Bash\nIntro to Bash in GitHub Codespace (Exercise 2 alternative)\nSetting up a molab account\nExercise 13: Reproducibility with git and pixi\n\n\nPython notebook exercises\nTo work on one of the marimo Python notebooks below in molab:\n\nGo to marimo’s molab website and make sure you are logged into your account\nClick the link below to open the notebook in marimo’s molab\nOnce the notebook opens in molab, at the top of the page, click the green “Fork” button and confirm on the pop-up screen by clicking “Fork notebook.” Do NOT click the dropdown next to the “Fork” button.\n\nIf you are having trouble with molab, you can run the notebooks on your own computer instead.\n\nExercise 4: Intro to Python & marimo notebooks \nExercise 5: Complexity Lab \nExercise 6: String Search Lab \nExercise 7: Sequence Alignment Lab \nExercise 8: BLAST Lab \nExercise 9: Sequence Evolution Lab \nExercise 10: Substitution Models Lab \nExercise 11: Phylogenetics Lab \nExercise 12: Birth-death Lab \nExercise 14: Hidden Markov models (HMM) Lab",
+    "text": "Lab exercises\n\nIntro to Bash\nIntro to Bash in GitHub Codespace (Exercise 2 alternative)\nSetting up a molab account\nExercise 13: Reproducibility with git and pixi\n\n\nPython notebook exercises\nTo work on one of the marimo Python notebooks below in molab:\n\nGo to marimo’s molab website and make sure you are logged into your account\nClick the link below to open the notebook in marimo’s molab\nOnce the notebook opens in molab, at the top of the page, click the green “Fork” button and confirm on the pop-up screen by clicking “Fork notebook.” Do NOT click the dropdown next to the “Fork” button.\n\nIf you are having trouble with molab, you can run the notebooks on your own computer instead.\n\nExercise 4: Intro to Python & marimo notebooks \nExercise 5: Complexity Lab \nExercise 6: String Search Lab \nExercise 7: Sequence Alignment Lab \nExercise 8: BLAST Lab \nExercise 9: Sequence Evolution Lab \nExercise 10: Substitution Models Lab \nExercise 11: Phylogenetics Lab \nExercise 12: Birth-death Lab \nExercise 14: Hidden Markov models (HMM) Lab \nExercise 15: Machine-learning Lab",
     "crumbs": [
       "Home"
     ]
@@ -1212,34 +1212,6 @@
     "text": "Acknowledgements\nI drafted and iterated on these slides in collaboration with Anthropic’s Claude (Opus 5.5 model)."
   },
   {
-    "objectID": "bash-exercise-in-codespace.html",
-    "href": "bash-exercise-in-codespace.html",
-    "title": "Bash exercise using GitHub’s codespace",
-    "section": "",
-    "text": "Follow the instructions below to complete this exercise, and put your answers to the questions into the Exercise 2 quiz on Canvas."
-  },
-  {
-    "objectID": "bash-exercise-in-codespace.html#your-project-repository",
-    "href": "bash-exercise-in-codespace.html#your-project-repository",
-    "title": "Bash exercise using GitHub’s codespace",
-    "section": "Your project repository",
-    "text": "Your project repository\n\nMake your copy and open your codespace\n\nGo to the Comp Bio project template on GitHub, and follow the instructions in its README under the following two sections ONLY:\n\n“Make your own copy of this repository”: Name your repository bash-intro, and choose Public\n“Open your codespace”: When you get a “Do you trust the authors of the files in this folder?” pop-up, click “Trust Folder & Continue”\n\nStop and come back here once you get to “Set up your project environment” (don’t set up the environment; we don’t need it for this exercise).\nOnce your codespace is ready, you should see your files on the left side of VS Code and a terminal at the bottom. Click in the terminal and check that you’re in your project’s folder:\n\n\nTerminal\n\npwd\nls -a\n\npwd (print working directory) tells you what directory (“folder”) you are in, which should be /workspaces/comp-bio-project. This folder you are in is called your working directory. ls -a lists all files and directories in your working directory. When you run this command, you should see README.md and a folder named .devcontainer (plus a folder named .git; more on that below).\n\nThe terminal is the Bash command line running on a Linux computer in the cloud. All of the commands in this exercise are typed in the terminal."
-  },
-  {
-    "objectID": "bash-exercise-in-codespace.html#creating-a-new-directory-and-copying-files-into-it",
-    "href": "bash-exercise-in-codespace.html#creating-a-new-directory-and-copying-files-into-it",
-    "title": "Bash exercise using GitHub’s codespace",
-    "section": "Creating a new directory and copying files into it",
-    "text": "Creating a new directory and copying files into it\n\nUsing the terminal, navigate to your home directory:\n\n\nTerminal\n\ncd ~\n\nCreate a new directory called “exercise2”\n\n\nTerminal\n\nmkdir exercise2\n\nUse the curl command to download an answer1.txt file from our class GitHub repo into your new exercise2 directory:\n\n\nTerminal\n\ncurl -L -o exercise2/answer1.txt https://raw.githubusercontent.com/phyletica/intro-to-comp-bio/refs/heads/main/notebooks/data/answer1.txt\n\nUse the curl command again to download the SARS-CoV-2.fasta file from our class GitHub repo into your new exercise2 directory:\n\n\nTerminal\n\ncurl -L -o exercise2/SARS-CoV-2.fasta https://raw.githubusercontent.com/phyletica/intro-to-comp-bio/refs/heads/main/notebooks/data/SARS-CoV-2.fasta\n\nNow, move into the “exercise2” directory and confirm the files you downloaded are there:\n\n\nTerminal\n\ncd exercise2\nls\n\n\n\nQuestion 1\nUse the command line (terminal) to see what is in the answer1.txt file. Enter what you find in the file into Question 1 of the Exercise 2 quiz on Canvas.\n\nHint: The commands cat or less would be useful. I would normally encourage you to use the man command to learn more about these commands, but man doesn’t work by default in GitHub’s Codespaces. As an alternative, go to the Linux man pages online and use the search bar near the bottom of the page to search for the commands cat and less.\n\n\n\n\n\n\n\nImportantSave your work to GitHub at the end of every part\n\n\n\nYour GitHub codespace is temporary. It stops on its own after 30 minutes of inactivity, and GitHub deletes codespaces that haven’t been used for 30 days, even if they contain work you haven’t pushed to GitHub. Your work is only safe once you have committed it and pushed it to GitHub (you’ll learn how in Part 1)."
-  },
-  {
-    "objectID": "bash-exercise-in-codespace.html#manipulating-sequence-data",
-    "href": "bash-exercise-in-codespace.html#manipulating-sequence-data",
-    "title": "Bash exercise using GitHub’s codespace",
-    "section": "Manipulating sequence data",
-    "text": "Manipulating sequence data\nThe “SARS-CoV-2.fasta” file contains nucleotide sequence data from different strains of the SARS-CoV-2 virus. The sequences are in a format called FASTA. The FASTA format looks like:\n&gt;Name1\nAATCGGCTA\n&gt;Name2\nATTCGCCTA\n\nQuestion 2\nUse the command line to determine the number of sequences in the “SARS-CoV-2.fasta” file.\n\nNotice all sequences start with a “&gt;” character to specify the seqence’s name. We can use that to count the sequences efficiently. Try:\n\n\nTerminal\n\ngrep \"&gt;\" SARS-CoV-2.fasta\n\nNOTE: Putting quotes around the &gt; character is important, because in the Bash language, this character is normally used to redirect output!\ngrep is a very useful command for finding string patterns. You can learn more about it by searching for grep at the Linux man pages online.\ngrep works okay for this small FASTA file, but what if there were 1000s of sequences in the file? You wouldn’t want to count them “by hand!”\nWe can use the wc command (word count) for counting the sequences. Try:\n\n\nTerminal\n\ngrep \"&gt;\" SARS-CoV-2.fasta | wc -l\n\nThe pipe (|) character converts, or “pipes”, the output of one command to input to another command. wc -l will count the number of lines output by grep\n\nPut the number of sequences into Question 2 of the Exercise 2 quiz on Canvas.\n\n\nQuestion 3\nWhat does the -l flag in the wc -l do? Hint: use the Linux man pages online to find out!\n\n\nQuestion 4\nWhat is your output for the following command?\n\n\nTerminal\n\nwhoami\n\n\n\nQuestion 5\nWhat is your output for the following command?\n\n\nTerminal\n\necho $MACHTYPE\n\n\n\nQuestion 6\nWhat is your output for the following command?\n\n\nTerminal\n\nuname -a\n\n\n\nQuestion 7\nWhat does the -a flag do in the uname -a command? Hint: use the Linux man pages online to find out!"
-  },
-  {
     "objectID": "slides/topic-12-sir.html#last-time",
     "href": "slides/topic-12-sir.html#last-time",
     "title": "SIR models",
@@ -1348,6 +1320,181 @@
     "objectID": "slides/topic-12-sir.html#acknowledgements",
     "href": "slides/topic-12-sir.html#acknowledgements",
     "title": "SIR models",
+    "section": "Acknowledgements",
+    "text": "Acknowledgements\nI drafted and iterated on these slides in collaboration with Anthropic’s Claude (Opus 5.5 model)."
+  },
+  {
+    "objectID": "bash-exercise-in-codespace.html",
+    "href": "bash-exercise-in-codespace.html",
+    "title": "Bash exercise using GitHub’s codespace",
+    "section": "",
+    "text": "Follow the instructions below to complete this exercise, and put your answers to the questions into the Exercise 2 quiz on Canvas."
+  },
+  {
+    "objectID": "bash-exercise-in-codespace.html#your-project-repository",
+    "href": "bash-exercise-in-codespace.html#your-project-repository",
+    "title": "Bash exercise using GitHub’s codespace",
+    "section": "Your project repository",
+    "text": "Your project repository\n\nMake your copy and open your codespace\n\nGo to the Comp Bio project template on GitHub, and follow the instructions in its README under the following two sections ONLY:\n\n“Make your own copy of this repository”: Name your repository bash-intro, and choose Public\n“Open your codespace”: When you get a “Do you trust the authors of the files in this folder?” pop-up, click “Trust Folder & Continue”\n\nStop and come back here once you get to “Set up your project environment” (don’t set up the environment; we don’t need it for this exercise).\nOnce your codespace is ready, you should see your files on the left side of VS Code and a terminal at the bottom. Click in the terminal and check that you’re in your project’s folder:\n\n\nTerminal\n\npwd\nls -a\n\npwd (print working directory) tells you what directory (“folder”) you are in, which should be /workspaces/comp-bio-project. This folder you are in is called your working directory. ls -a lists all files and directories in your working directory. When you run this command, you should see README.md and a folder named .devcontainer (plus a folder named .git; more on that below).\n\nThe terminal is the Bash command line running on a Linux computer in the cloud. All of the commands in this exercise are typed in the terminal."
+  },
+  {
+    "objectID": "bash-exercise-in-codespace.html#creating-a-new-directory-and-copying-files-into-it",
+    "href": "bash-exercise-in-codespace.html#creating-a-new-directory-and-copying-files-into-it",
+    "title": "Bash exercise using GitHub’s codespace",
+    "section": "Creating a new directory and copying files into it",
+    "text": "Creating a new directory and copying files into it\n\nUsing the terminal, navigate to your home directory:\n\n\nTerminal\n\ncd ~\n\nCreate a new directory called “exercise2”\n\n\nTerminal\n\nmkdir exercise2\n\nUse the curl command to download an answer1.txt file from our class GitHub repo into your new exercise2 directory:\n\n\nTerminal\n\ncurl -L -o exercise2/answer1.txt https://raw.githubusercontent.com/phyletica/intro-to-comp-bio/refs/heads/main/notebooks/data/answer1.txt\n\nUse the curl command again to download the SARS-CoV-2.fasta file from our class GitHub repo into your new exercise2 directory:\n\n\nTerminal\n\ncurl -L -o exercise2/SARS-CoV-2.fasta https://raw.githubusercontent.com/phyletica/intro-to-comp-bio/refs/heads/main/notebooks/data/SARS-CoV-2.fasta\n\nNow, move into the “exercise2” directory and confirm the files you downloaded are there:\n\n\nTerminal\n\ncd exercise2\nls\n\n\n\nQuestion 1\nUse the command line (terminal) to see what is in the answer1.txt file. Enter what you find in the file into Question 1 of the Exercise 2 quiz on Canvas.\n\nHint: The commands cat or less would be useful. I would normally encourage you to use the man command to learn more about these commands, but man doesn’t work by default in GitHub’s Codespaces. As an alternative, go to the Linux man pages online and use the search bar near the bottom of the page to search for the commands cat and less.\n\n\n\n\n\n\n\nImportantSave your work to GitHub at the end of every part\n\n\n\nYour GitHub codespace is temporary. It stops on its own after 30 minutes of inactivity, and GitHub deletes codespaces that haven’t been used for 30 days, even if they contain work you haven’t pushed to GitHub. Your work is only safe once you have committed it and pushed it to GitHub (you’ll learn how in Part 1)."
+  },
+  {
+    "objectID": "bash-exercise-in-codespace.html#manipulating-sequence-data",
+    "href": "bash-exercise-in-codespace.html#manipulating-sequence-data",
+    "title": "Bash exercise using GitHub’s codespace",
+    "section": "Manipulating sequence data",
+    "text": "Manipulating sequence data\nThe “SARS-CoV-2.fasta” file contains nucleotide sequence data from different strains of the SARS-CoV-2 virus. The sequences are in a format called FASTA. The FASTA format looks like:\n&gt;Name1\nAATCGGCTA\n&gt;Name2\nATTCGCCTA\n\nQuestion 2\nUse the command line to determine the number of sequences in the “SARS-CoV-2.fasta” file.\n\nNotice all sequences start with a “&gt;” character to specify the seqence’s name. We can use that to count the sequences efficiently. Try:\n\n\nTerminal\n\ngrep \"&gt;\" SARS-CoV-2.fasta\n\nNOTE: Putting quotes around the &gt; character is important, because in the Bash language, this character is normally used to redirect output!\ngrep is a very useful command for finding string patterns. You can learn more about it by searching for grep at the Linux man pages online.\ngrep works okay for this small FASTA file, but what if there were 1000s of sequences in the file? You wouldn’t want to count them “by hand!”\nWe can use the wc command (word count) for counting the sequences. Try:\n\n\nTerminal\n\ngrep \"&gt;\" SARS-CoV-2.fasta | wc -l\n\nThe pipe (|) character converts, or “pipes”, the output of one command to input to another command. wc -l will count the number of lines output by grep\n\nPut the number of sequences into Question 2 of the Exercise 2 quiz on Canvas.\n\n\nQuestion 3\nWhat does the -l flag in the wc -l do? Hint: use the Linux man pages online to find out!\n\n\nQuestion 4\nWhat is your output for the following command?\n\n\nTerminal\n\nwhoami\n\n\n\nQuestion 5\nWhat is your output for the following command?\n\n\nTerminal\n\necho $MACHTYPE\n\n\n\nQuestion 6\nWhat is your output for the following command?\n\n\nTerminal\n\nuname -a\n\n\n\nQuestion 7\nWhat does the -a flag do in the uname -a command? Hint: use the Linux man pages online to find out!"
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#last-time",
+    "href": "slides/topic-15-machine-learning.html#last-time",
+    "title": "Machine learning",
+    "section": "Last time",
+    "text": "Last time\n\n\n\n\n\n\n\n\n\n\n\nHMMs found CpG islands, but finding genes needs splice sites\nHBB (β-globin): 87 GTs and 81 AGs, but only 2 real donors and 2 real acceptors\nWhat makes a real splice site? Today, we let the computer learn the answer from examples\n\n\n\n0:00-1:30\nLast time we ended here: the β-globin gene has 87 GTs and 81 AGs, and only four of them are real splice sites. Gene finders like GENSCAN rely on splice site models. Today: instead of writing rules for what a splice site looks like, we’ll have the computer learn them from labeled examples. At the end of the exercise, students will scan this exact gene with their network."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#learning-from-examples",
+    "href": "slides/topic-15-machine-learning.html#learning-from-examples",
+    "title": "Machine learning",
+    "section": "Learning from examples",
+    "text": "Learning from examples\n\n\nProgramming: We write the rules\n\n“If GT at +1, +2 → donor”\n\nMachine learning: We give the computer examples, and it learns the rules\n\n“Here are 2,990 windows of DNA; this one is a donor, this one isn’t”\n\nThe learned rules are a model, and learning them is training the model\nYou’ve already done this: We trained HMMs by counting!\n\n\n\n1:30-2:30\nThe big idea is to learn from data, instead of hand-coding rules. The model has parameters (weights), and training sets them from data. Remind them that training an HMM by counting transitions and emissions was already machine learning."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#supervised-vs.-unsupervised",
+    "href": "slides/topic-15-machine-learning.html#supervised-vs.-unsupervised",
+    "title": "Machine learning",
+    "section": "Supervised vs. unsupervised",
+    "text": "Supervised vs. unsupervised\n\n\n\n\n\n\n\n\n\n\n\nSupervised: learn to predict labels (classification) or numbers (regression) from labeled examples (today)\nUnsupervised: find structure without labels, e.g., clustering cells by gene expression (e.g., k-means)\n\n\n\n2:30-3:30\nSupervised learning has labels; unsupervised learning doesn’t. Classification predicts categories (donor, acceptor, neither), regression predicts numbers. Clustering is the classic unsupervised problem: for example, grouping single-cell RNA-seq profiles into cell types. k-means is the simplest clustering algorithm: assign each point to the nearest of k centers, move each center to the middle of its points, and repeat. We won’t do unsupervised learning in the exercise."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#the-hello-world-of-machine-learning",
+    "href": "slides/topic-15-machine-learning.html#the-hello-world-of-machine-learning",
+    "title": "Machine learning",
+    "section": "The “hello world” of machine learning",
+    "text": "The “hello world” of machine learning\n\n\n\n\n\n\n\n\n\n\n\nMNIST: 70,000 images of handwritten digits (28 × 28 pixels), each labeled 0–9 (LeCun et al. 1998)\nOne-hot encoding turns DNA into a tiny black-and-white image: 4 rows (A, C, G, T) × 60 positions = 240 numbers\n\n\n\n3:30-4:30\nMNIST is the dataset everyone learns machine learning with: images of handwritten digits with their labels. An image is just a grid of numbers. We can turn a window of DNA into a grid of numbers too, with one-hot encoding: each base becomes four numbers, one of which is 1. Then recognizing a donor is like recognizing a 7. Students write one_hot in the exercise."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#splicing",
+    "href": "slides/topic-15-machine-learning.html#splicing",
+    "title": "Machine learning",
+    "section": "Splicing",
+    "text": "Splicing\n\n\n\n\n\n\n\n\n\n\n\nDonor: exon → intron (“EI”); almost always GT at the start of the intron\nAcceptor: intron → exon (“IE”); almost always AG at the end of the intron\nBut GT and AG are everywhere; the spliceosome must use more clues\n\n\n\n4:30-5:30\nQuick refresher on splicing. The edges of introns are the splice sites. The GT-AG rule holds for about 99% of introns. (In the RNA, the GT is GU; we use the DNA letters throughout.) But GT and AG each occur by chance about once every 16 bases, so they can’t be the whole story."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#the-data",
+    "href": "slides/topic-15-machine-learning.html#the-data",
+    "title": "Machine learning",
+    "section": "The data",
+    "text": "The data\n\n\n3,190 windows of 60 bases of primate DNA from GenBank, collected by Noordewier et al. (1990) to train some of the first neural networks for DNA (UCI Machine Learning Repository 1991)\nThe junction is in the middle: positions -30 to -1, then +1 to +30\nThree labels: EI (donor), IE (acceptor), and N (neither, from random places in DNA without splice sites)\nCleaning: Drop 15 windows with ambiguity codes (N, R, …) and 185 exact duplicates → 2,990 windows\nDuplicates can end up in both the training and test sets: a model gets them right by memorizing them (data leakage)\n\n\n\n5:30-6:30\nThe data set is a classic from the UCI Machine Learning Repository, from the group of Jude Shavlik at Wisconsin, who used it to train knowledge-based neural networks in 1990. Cleaning is the first challenge of the exercise. Data leakage is one of the most common mistakes in machine learning: if the test data overlap the training data, the test accuracy is too optimistic. (One sequence even appears twice with different labels!)"
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#what-do-splice-sites-look-like",
+    "href": "slides/topic-15-machine-learning.html#what-do-splice-sites-look-like",
+    "title": "Machine learning",
+    "section": "What do splice sites look like?",
+    "text": "What do splice sites look like?\n\n\n\n\n\n\n\n\n\n\n\nDonors: (C/A)AG | GT(A/G)AGT\nAcceptors: a C/T-rich polypyrimidine tract, then (C/T)AG |\n\n\n\n6:30-7:30\nBefore any machine learning, look at the data. Donors: GT at +1 and +2, plus a weaker consensus around it: AG at the end of the exon, and A/G, A, G, T at +3 to +6. Acceptors: AG at -2 and -1, usually with C before it, and a stretch rich in C and T before that. Students look at the full 60 positions in the notebook."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#a-neuron",
+    "href": "slides/topic-15-machine-learning.html#a-neuron",
+    "title": "Machine learning",
+    "section": "A neuron",
+    "text": "A neuron\n\n\n\n\n\n\n\n\n\n\n\nMultiply each input by its weight, add them up, and add a bias: \\(z = w_1 x_1 + \\cdots + w_n x_n + b\\)\nSquash \\(z\\) into a number between 0 and 1: a probability\n\n\n\n7:30-9:00\nA neuron is a weighted sum plus a squashing function. Positive weights are evidence for, negative weights are evidence against. With one-hot DNA, the weighted sum just adds one weight per position: the weight of the base that is actually there. Students write this function (neuron) in the exercise."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#a-position-weight-matrix-is-a-neuron",
+    "href": "slides/topic-15-machine-learning.html#a-position-weight-matrix-is-a-neuron",
+    "title": "Machine learning",
+    "section": "A position weight matrix is a neuron",
+    "text": "A position weight matrix is a neuron\n\n\n\n\n\n\n\n\n\n\n\nSet each weight by counting: red = more common in donors, blue = less common\nBiologists call this a position weight matrix (PWM), and have used it for decades to find binding sites and splice sites\nStormo et al. (1982) learned weights like these with the perceptron algorithm (a single neuron), to find where translation starts in E. coli genes\n\n\n\n9:00-10:30\nHere’s the key connection: a PWM is a single neuron. If we set each weight to the log ratio of frequencies, and the bias to the log odds of a donor before we look at the sequence, the neuron’s output is the probability of a donor, if positions were independent. In 1982, Gary Stormo and colleagues used a perceptron, one of the earliest neural network algorithms, to learn weights like these for ribosome binding sites. In the notebook, students build this neuron and it gets about 96% accuracy at telling donors from other windows. (Colors capped at ±2; the weights for non-G at +1 and non-T at +2 go down to about -5.)"
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#neural-networks",
+    "href": "slides/topic-15-machine-learning.html#neural-networks",
+    "title": "Machine learning",
+    "section": "Neural networks",
+    "text": "Neural networks\n\n\n\n\n\n\n\n\n\n\n\nEach hidden neuron combines all the inputs; hidden layers can learn combinations, like “GT at +1, +2 and G at +5”\nWith no hidden layer, each output neuron is a PWM\n\n\n\n10:30-11:30\nA network stacks neurons in layers. Every neuron in a layer takes all the outputs of the previous layer as inputs. The output layer has one neuron per class, and their outputs are turned into probabilities that add up to 1. Hidden layers let the network represent interactions between positions. In the notebook, students train networks with no hidden layer, one hidden layer of 5, 20, or 100 neurons, and two hidden layers of 100."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#training-gradient-descent",
+    "href": "slides/topic-15-machine-learning.html#training-gradient-descent",
+    "title": "Machine learning",
+    "section": "Training: gradient descent",
+    "text": "Training: gradient descent\n\n\n\n\n\n\n\n\n\n\n\nStart with random weights → predict → measure the loss → nudge every weight a little bit downhill → repeat\nBackpropagation calculates the slope for every weight at once (Rumelhart et al. 1986); scikit-learn does it for us (Pedregosa et al. 2011)\n\n\n\n11:30-12:30\nTraining is like walking downhill in the fog: you can only feel the slope under your feet, so you take small steps in the steepest downhill direction. The loss measures how wrong the predictions are. Real networks have thousands of weights, so the “hill” has thousands of dimensions, but the idea is the same. Backpropagation (1986) made this practical for multilayer networks. Students call MLPClassifier(…).fit(X, y) from scikit-learn, which by default uses Adam, a souped-up version of gradient descent."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#training-data-test-data-and-baselines",
+    "href": "slides/topic-15-machine-learning.html#training-data-test-data-and-baselines",
+    "title": "Machine learning",
+    "section": "Training data, test data, and baselines",
+    "text": "Training data, test data, and baselines\n\n\nSplit the data before building any models: a training set (75%) to learn from, and a test set (25%) locked away to check them\nAccuracy means little on its own; compare to baselines:\n\nPredict the most common label (N) for every window\nA simple rule: GT at +1, +2 → EI; else AG at -2, -1 → IE; else N\n\nDoes a neural network beat the rule? Does a bigger network do better?\n\n\n\n12:30-13:30\nThe test set is like a final exam that the model never sees while studying. Baselines keep us honest: about 55% of the windows are N, so a model that always says N is right 55% of the time without learning anything. The GT/AG rule is right about 9 times out of 10. Don’t give away the answer to the last question; students find out in the exercise."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#overfitting-and-regularization",
+    "href": "slides/topic-15-machine-learning.html#overfitting-and-regularization",
+    "title": "Machine learning",
+    "section": "Overfitting and regularization",
+    "text": "Overfitting and regularization\n\n\n\n\n\n\n\n\n\n\n\nA model with many weights can overfit: memorize the training data, noise and all, and do worse on new data\nRegularization penalizes large weights (alpha in scikit-learn)\nSimilar to choosing substitution models with AIC: extra parameters must earn their keep\n\n\n\n13:30-14:30\nThe complex model goes through every training point, but it would make terrible predictions for new points. Neural networks with lots of hidden neurons can do the same thing. Regularization adds a penalty for large weights, so the network only uses a large weight if it helps a lot. In the exercise, students compare strong and weak regularization."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#opening-the-black-box",
+    "href": "slides/topic-15-machine-learning.html#opening-the-black-box",
+    "title": "Machine learning",
+    "section": "Opening the black box",
+    "text": "Opening the black box\n\n\n\n\n\n\n\n\n\n\nWindow (positions -14 to +8)\nMutation\nP(donor)\n\n\n\n\nAGGCCAGCGAGCAG|GTCTGTTC\nNo mutation\n0.81\n\n\nAGGCCAGCGAGCAG|CTCTGTTC\nG → C at +1\n0.35\n\n\nAGGCCAGCGAGCAG|GTCTCTTC\nG → C at +5\n0.38\n\n\nCGGCCAGCGAGCAG|GTCTGTTC\nA → C at -14\n0.78\n\n\n\n\n\n\n\nIn silico mutagenesis: mutate each position of each test window, and see how much the prediction drops\nWorks for any model, however complicated; a big drop means the network relies on that position\n\n\n\n14:30-15:30\nNeural networks are called black boxes, but we can look inside, just like a geneticist: mutate and see what breaks. Mutating the G at +1 cuts the probability by more than half, and so does mutating the G at +5; mutating a base far from the junction does almost nothing. (The table uses a network with no hidden layer, trained on all the clean windows.) In the exercise, the networks rediscover the textbook consensus of splice sites this way, and from their weights."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#harder-problems",
+    "href": "slides/topic-15-machine-learning.html#harder-problems",
+    "title": "Machine learning",
+    "section": "Harder problems",
+    "text": "Harder problems\n\nHuman chromosome 19: 10,362 real donors vs. 104,049 GTs that are not donors, from the same 1,387 genes (train on one half of the chromosome, test on the other)\n\n\n\n\n\nHidden layers\nAccuracy\nReal donors found\nCalls that are real\n\n\n\n\n(Never a donor)\n0.910\n0%\n\n\n\nNone\n0.955–0.959\n56–61%\n90–91%\n\n\n100, 100\n0.967–0.968\n73–76%\n88–90%\n\n\n\n\n\n\nAccuracy can mislead: “never a donor” is right 91% of the time! Ask what fraction of the real sites a model finds\nWith hard examples and lots of data, hidden layers start to help\n\n\n\n15:30-17:00\nThe N windows in the exercise come from random places, so most of them don’t even have a GT or AG at the junction. In a real gene, every candidate has a GT or AG. I built a harder data set from every MANE gene on chromosome 19: windows around real donors, and around GTs in the same genes that aren’t donors. Now a network that looks great by accuracy (about 96%) misses about 40% of the real donors. With these hard examples, and about 5,000 donors to learn from, hidden layers find more of the real donors (with about the same precision). I checked each network with three random starting weights; the ranges are in the table. (Same pattern for acceptors.) The lesson: match the complexity of the model to the problem and the amount of data."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#where-deep-learning-shines",
+    "href": "slides/topic-15-machine-learning.html#where-deep-learning-shines",
+    "title": "Machine learning",
+    "section": "Where deep learning shines",
+    "text": "Where deep learning shines\n\n\nSpliceAI (Jaganathan et al. 2019): a deep network (dozens of layers) that uses 10,000 bases around each position to predict donors and acceptors\nTrained on genes from some human chromosomes, and tested on the others\nFinds mutations outside the GT and AG that create or break splice sites, and estimated that 9–11% of disease-causing mutations in rare genetic disorders act this way\nMore data + more complex patterns (spread over long distances) → bigger networks help\n\n\n\n17:00-18:00\nToday’s state of the art. SpliceAI is a deep residual convolutional network that reads 10,000 bases of flanking sequence. It was trained on GENCODE transcripts from some chromosomes and tested on the others (with paralogs excluded, to avoid leakage). Cryptic splice mutations, outside the GT/AG, turn out to cause a substantial fraction of rare genetic disease. With that much data and that much context, depth pays off."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#a-short-history",
+    "href": "slides/topic-15-machine-learning.html#a-short-history",
+    "title": "Machine learning",
+    "section": "A short history",
+    "text": "A short history\n\n\n1982: A perceptron (one neuron) finds translation start sites in E. coli (Stormo et al. 1982)\n1986: Backpropagation trains networks with hidden layers (Rumelhart et al. 1986)\n1990: Neural networks recognize splice sites, with our data (Noordewier et al. 1990)\n1997: GENSCAN, an HMM gene finder with splice-site models (Burge and Karlin 1997)\n1998: Convolutional networks read handwritten digits (MNIST) (LeCun et al. 1998)\n2019: SpliceAI predicts splicing from sequence with deep learning (Jaganathan et al. 2019)\n\n\n\n18:00-19:00\nNeural networks in biology are not new: they go back over 40 years, and splice sites were one of the first applications. What’s changed is the amount of data and computing power."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#summary",
+    "href": "slides/topic-15-machine-learning.html#summary",
+    "title": "Machine learning",
+    "section": "Summary",
+    "text": "Summary\n\n\nSupervised learning: learn to predict labels from labeled examples\nA neuron is a weighted sum + bias, squashed; a PWM is a neuron; a neural network stacks neurons in layers\nTraining nudges the weights downhill on the loss\nClean the data, watch for leakage, test on held-out data, and beat baselines\nBigger isn’t always better: overfitting and regularization\nWe can open the black box (weights, in silico mutagenesis)\nA great test accuracy doesn’t guarantee good predictions on real data\n\n\n\n19:00-19:45"
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#in-the-exercise",
+    "href": "slides/topic-15-machine-learning.html#in-the-exercise",
+    "title": "Machine learning",
+    "section": "In the exercise",
+    "text": "In the exercise\n\n\nclean_windows: Drop ambiguous and duplicate windows\nrule_classifier: A GT/AG baseline\none_hot and neuron: DNA → numbers → a neuron\ntrain_network: Train networks with scikit-learn\nplot_accuracies: Is bigger better?\nscan_gene: Find the splice sites of HBB\n\n\n\n\n\n\n\n\n\nWatch for\n\n\nHow many of the 87 GTs in HBB does your network think are donors?\n\n\n\n\n19:45-20:30\nHand off to the notebook. The cell that trains 10 networks takes 10-20 seconds. Remind them the first cell needs their name."
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#exercise",
+    "href": "slides/topic-15-machine-learning.html#exercise",
+    "title": "Machine learning",
+    "section": "Exercise",
+    "text": "Exercise\n\nLog into molab\nOpen the exercise in molab\nClick “Fork” button"
+  },
+  {
+    "objectID": "slides/topic-15-machine-learning.html#acknowledgements",
+    "href": "slides/topic-15-machine-learning.html#acknowledgements",
+    "title": "Machine learning",
     "section": "Acknowledgements",
     "text": "Acknowledgements\nI drafted and iterated on these slides in collaboration with Anthropic’s Claude (Opus 5.5 model)."
   },
