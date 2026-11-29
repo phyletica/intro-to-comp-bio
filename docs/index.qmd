@@ -5,7 +5,7 @@ title: "Welcome to Intro to Comp Bio"
 Welcome to Intro to Comp Bio! Below you will find the direct links to view the
 slide presentations compiled for this term.
 
-## Topic presentation slides
+## Topic slides
 
 *   [Topic 1: Course introduction](slides/topic-01.qmd)
 *   [Topic 2: Intro to command line](slides/topic-02.qmd)
