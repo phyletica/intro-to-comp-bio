@@ -339,8 +339,9 @@ plt.show()
 4:30-5:30
 
 Quick refresher on splicing. The edges of introns are the splice sites. The
-GT-AG rule holds for about 99% of introns. But GT and AG each occur by chance
-about once every 16 bases, so they can't be the whole story.
+GT-AG rule holds for about 99% of introns. (In the RNA, the GT is GU; we use
+the DNA letters throughout.) But GT and AG each occur by chance about once
+every 16 bases, so they can't be the whole story.
 :::
 
 ## The data
@@ -351,7 +352,7 @@ about once every 16 bases, so they can't be the whole story.
     for DNA [@UCISplice1991]
 -   The junction is in the middle: positions -30 to -1, then +1 to +30
 -   Three labels: `EI` (donor), `IE` (acceptor), and `N` (neither, from random
-    places)
+    places in DNA without splice sites)
 -   **Cleaning**: Drop 15 windows with ambiguity codes (`N`, `R`, ...) and 185
     **exact duplicates** → 2,990 windows
 -   Duplicates can end up in both the training and test sets: a model gets
@@ -515,16 +516,18 @@ plt.show()
     common
 -   Biologists call this a ***position weight matrix*** (***PWM***), and have
     used it for decades to find binding sites and splice sites
--   @Stormo1982 learned these weights with the ***perceptron*** algorithm (a
-    single neuron), to find where translation starts in *E. coli* genes
+-   @Stormo1982 learned weights like these with the ***perceptron***
+    algorithm (a single neuron), to find where translation starts in
+    *E. coli* genes
 :::
 
 ::: {.notes}
 9:00-10:30
 
 Here's the key connection: a PWM is a single neuron. If we set each weight to
-the log ratio of frequencies, the neuron's output is the probability of a
-donor, if positions were independent. In 1982, Gary Stormo and colleagues used
+the log ratio of frequencies, and the bias to the log odds of a donor before
+we look at the sequence, the neuron's output is the probability of a donor, if
+positions were independent. In 1982, Gary Stormo and colleagues used
 a perceptron, one of the earliest neural network algorithms, to learn weights
 like these for ribosome binding sites. In the notebook, students build this
 neuron and it gets about 96% accuracy at telling donors from other windows.
@@ -633,7 +636,8 @@ under your feet, so you take small steps in the steepest downhill direction.
 The loss measures how wrong the predictions are. Real networks have
 thousands of weights, so the "hill" has thousands of dimensions, but the idea
 is the same. Backpropagation (1986) made this practical for multilayer
-networks. Students call MLPClassifier(...).fit(X, y) from scikit-learn.
+networks. Students call MLPClassifier(...).fit(X, y) from scikit-learn, which
+by default uses Adam, a souped-up version of gradient descent.
 :::
 
 # Testing models {background-color="#1b3a5c"}
@@ -699,7 +703,7 @@ plt.show()
 -   A model with many weights can ***overfit***: memorize the training data,
     noise and all, and do worse on new data
 -   ***Regularization*** penalizes large weights (`alpha` in scikit-learn)
--   Same idea as choosing substitution models with AIC: extra parameters must
+-   Similar to choosing substitution models with AIC: extra parameters must
     earn their keep
 :::
 
@@ -785,8 +789,10 @@ print(mutagenesis_table)
 14:30-15:30
 
 Neural networks are called black boxes, but we can look inside, just like a
-geneticist: mutate and see what breaks. Mutating the G at +1 destroys the
-prediction; mutating a base far from the junction does almost nothing. In the
+geneticist: mutate and see what breaks. Mutating the G at +1 cuts the
+probability by more than half, and so does mutating the G at +5; mutating a
+base far from the junction does almost nothing. (The table uses a network with
+no hidden layer, trained on all the clean windows.) In the
 exercise, the networks rediscover the textbook consensus of splice sites this
 way, and from their weights.
 :::
@@ -837,7 +843,7 @@ model to the problem and the amount of data.
     that uses **10,000 bases** around each position to predict donors and
     acceptors
 -   Trained on genes from some human chromosomes, and tested on the others
--   Finds mutations far from the GT or AG that create or break splice sites,
+-   Finds mutations outside the GT and AG that create or break splice sites,
     and estimated that **9–11%** of disease-causing mutations in rare genetic
     disorders act this way
 -   More data + more complex patterns (spread over long distances) →
