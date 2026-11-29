@@ -1,0 +1,940 @@
+---
+title: "Machine learning"
+subtitle: "What makes a splice site?"
+# author: "Jamie Oaks"
+institute: "BIOL 5/6800 &mdash; Intro to Comp Bio"
+format:
+  revealjs:
+    slide-number: c/t
+    incremental: false
+    code-line-numbers: false
+    smaller: false
+    center-title-slide: true
+    history: false
+    include-in-header:
+      - text: |
+          <style>
+          .reveal p > img,
+          .reveal figure {
+            margin-bottom: 0px !important;
+            padding-bottom: 0px !important;
+          }
+          </style>
+metadata-files:
+  - _metadata.yml
+bibliography: ../references.bib
+---
+
+```{python}
+#| label: setup
+#| echo: false
+#| eval: true
+
+import math
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Circle, FancyArrowPatch
+from sklearn.neural_network import MLPClassifier
+
+BASES = "ACGT"
+LABELS = {"EI": "Donor (exon → intron)", "IE": "Acceptor (intron → exon)",
+          "N": "Neither"}
+POSITION_LABELS = [str(i) for i in range(-30, 0)] + [
+    "+" + str(i) for i in range(1, 31)]
+
+
+def one_hot(sequence):
+    """One-hot encode a DNA sequence (4 numbers per base: A, C, G, T)."""
+    encoding = np.zeros((len(sequence), 4))
+    for i, base in enumerate(sequence):
+        encoding[i, BASES.index(base)] = 1
+    return encoding.flatten()
+
+
+# The splice-junction windows, cleaned the same way as in the notebook: drop
+# windows with ambiguity codes, and keep only the first copy of each sequence
+raw_windows = []
+with open("../../notebooks/data/splice.data") as data_file:
+    for line in data_file:
+        if line.strip():
+            label, name, sequence = [field.strip() for field in line.split(",")]
+            raw_windows.append((label, sequence.upper()))
+seen = set()
+windows = []
+for label, sequence in raw_windows:
+    if any(base not in BASES for base in sequence) or sequence in seen:
+        continue
+    seen.add(sequence)
+    windows.append((label, sequence))
+sequences = [sequence for label, sequence in windows]
+labels = [label for label, sequence in windows]
+
+
+def base_frequencies(label):
+    """The frequency of each base (rows) at each position (columns)."""
+    counts = np.zeros((4, 60))
+    class_sequences = [s for s, l in zip(sequences, labels) if l == label]
+    for sequence in class_sequences:
+        for i, base in enumerate(sequence):
+            counts[BASES.index(base), i] += 1
+    return counts / len(class_sequences)
+```
+
+## Last time
+
+```{python}
+#| label: hbb-decoys
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 2.3
+
+# HBB (MANE Select, GRCh38), on its own strand: 1,608 bases from the start of
+# the first exon to the end of the last exon, and where every GT and AG starts
+# (the same figure as at the end of the HMM slides)
+_length = 1608
+_exons = [(0, 142), (272, 495), (1345, 1608)]
+_gt = [21, 23, 53, 76, 83, 94, 104, 110, 119, 123, 126, 142, 146, 154, 166,
+    195, 218, 252, 279, 282, 302, 311, 326, 342, 360, 381, 388, 397, 448, 460,
+    474, 495, 499, 517, 542, 547, 553, 571, 579, 584, 618, 620, 626, 637, 643,
+    659, 672, 682, 750, 752, 787, 812, 821, 844, 846, 928, 934, 936, 941, 951,
+    953, 976, 990, 1031, 1091, 1127, 1141, 1191, 1200, 1207, 1263, 1289, 1317,
+    1357, 1363, 1367, 1369, 1408, 1429, 1432, 1439, 1441, 1464, 1489, 1507,
+    1515, 1524]
+_ag = [30, 43, 69, 72, 75, 102, 118, 129, 140, 152, 160, 164, 171, 174, 182,
+    199, 203, 205, 208, 227, 270, 298, 300, 310, 358, 364, 376, 380, 396, 427,
+    447, 451, 466, 484, 492, 498, 546, 558, 562, 570, 576, 583, 588, 600, 617,
+    625, 631, 642, 762, 776, 786, 811, 820, 933, 973, 1072, 1118, 1126, 1145,
+    1152, 1203, 1205, 1223, 1226, 1237, 1272, 1288, 1294, 1298, 1343, 1392,
+    1407, 1412, 1424, 1428, 1463, 1473, 1505, 1523, 1554, 1563]
+_figure, _axes = plt.subplots(figsize = (10, 2.3))
+_axes.vlines(_gt, 0.3, 0.55, color = "gray", linewidth = 1)
+_axes.vlines(_ag, -0.55, -0.3, color = "gray", linewidth = 1)
+_axes.plot([0, _length], [0, 0], color = "black", linewidth = 2)
+for _start, _end in _exons:
+    _axes.add_patch(plt.Rectangle((_start, -0.25), _end - _start, 0.5,
+                                  facecolor = "darkorange", edgecolor = "black",
+                                  zorder = 3))
+_axes.vlines([142, 495], 0.3, 0.75, color = "firebrick", linewidth = 3)
+_axes.vlines([270, 1343], -0.75, -0.3, color = "firebrick", linewidth = 3)
+_axes.text(-30, 0.45, "GT", ha = "right", va = "center", fontsize = 12)
+_axes.text(-30, -0.45, "AG", ha = "right", va = "center", fontsize = 12)
+for _x, _label in [(10, "Exon 1"), (300, "Exon 2"), (1380, "Exon 3")]:
+    _axes.text(_x, 0, _label, va = "center", fontsize = 10, zorder = 4)
+_axes.set_xlim(-90, _length + 20)
+_axes.set_ylim(-0.9, 0.9)
+_axes.axis("off")
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 80%;"}
+-   HMMs found CpG islands, but finding **genes** needs splice sites
+-   *HBB* (β-globin): <span style="color: gray;">87 GTs and 81 AGs</span>,
+    but only <span style="color: firebrick;">2 real donors and 2 real
+    acceptors</span>
+-   **What makes a real splice site?** Today, we let the computer learn the
+    answer from examples
+:::
+
+::: {.notes}
+0:00-1:30
+
+Last time we ended here: the β-globin gene has 87 GTs and 81 AGs, and only
+four of them are real splice sites. Gene finders like GENSCAN rely on splice
+site models. Today: instead of writing rules for what a splice site looks like,
+we'll have the computer learn them from labeled examples. At the end of the
+exercise, students will scan this exact gene with their network.
+:::
+
+# What is machine learning? {background-color="#1b3a5c"}
+
+## Learning from examples
+
+::: {.incremental style="font-size: 85%;"}
+-   **Programming**: We write the rules
+    -   "If GT at +1, +2 → donor"
+-   ***Machine learning***: We give the computer **examples**, and it learns
+    the rules
+    -   "Here are 2,990 windows of DNA; this one is a donor, this one isn't"
+-   The learned rules are a ***model***, and learning them is ***training***
+    the model
+-   You've already done this: We **trained** HMMs by counting!
+:::
+
+::: {.notes}
+1:30-2:30
+
+The big idea is to learn from data, instead of hand-coding rules. The model
+has parameters (weights), and training sets them from data. Remind them that
+training an HMM by counting transitions and emissions was already machine
+learning.
+:::
+
+## Supervised vs. unsupervised
+
+```{python}
+#| label: supervised-unsupervised
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 9
+#| fig-height: 3.3
+
+_rng = np.random.default_rng(15)
+_centers = [(1.0, 1.0), (3.2, 1.6), (2.0, 3.4)]
+_colors = ["steelblue", "firebrick", "seagreen"]
+_points = [_rng.normal(_c, 0.45, size = (30, 2)) for _c in _centers]
+_figure, (_left, _right) = plt.subplots(1, 2, figsize = (9, 3.3))
+for _xy, _color, _name in zip(_points, _colors, ["Donor", "Acceptor", "Neither"]):
+    _left.scatter(_xy[:, 0], _xy[:, 1], color = _color, s = 30, label = _name)
+    _right.scatter(_xy[:, 0], _xy[:, 1], color = "dimgray", s = 30)
+for _c, _color in zip(_centers, _colors):
+    _right.add_patch(Circle(_c, 1.0, fill = False, edgecolor = _color,
+                            linewidth = 2.5, linestyle = "--"))
+_left.legend(loc = "upper right", fontsize = 10)
+_left.set_title("Supervised: every example has a label", fontsize = 13)
+_right.set_title("Unsupervised: find groups (clusters)", fontsize = 13)
+for _axes in (_left, _right):
+    _axes.set_xticks([])
+    _axes.set_yticks([])
+    _axes.set_xlim(-0.5, 4.7)
+    _axes.set_ylim(-0.5, 4.8)
+    _axes.set_aspect("equal")
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 72%;"}
+-   ***Supervised***: learn to predict ***labels*** (***classification***) or
+    numbers (***regression***) from labeled examples (**today**)
+-   ***Unsupervised***: find structure without labels, *e.g.*, ***clustering***
+    cells by gene expression (*e.g.*, ***k-means***)
+:::
+
+::: {.notes}
+2:30-3:30
+
+Supervised learning has labels; unsupervised learning doesn't. Classification
+predicts categories (donor, acceptor, neither), regression predicts numbers.
+Clustering is the classic unsupervised problem: for example, grouping
+single-cell RNA-seq profiles into cell types. k-means is the simplest
+clustering algorithm: assign each point to the nearest of k centers, move each
+center to the middle of its points, and repeat. We won't do unsupervised
+learning in the exercise.
+:::
+
+## The "hello world" of machine learning
+
+```{python}
+#| label: images
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 3.0
+
+# A hand-drawn 8 x 8 "7", and a donor window as a 4 x 20 image
+_seven = np.array([
+    [0, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 1, 1, 0],
+    [0, 0, 0, 0, 1, 1, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0, 0],
+    [0, 0, 0, 1, 1, 0, 0, 0],
+    [0, 0, 1, 1, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0, 0, 0, 0],
+])
+_window = "CAGCGAGCAGGTCTGTTCCA"
+_figure = plt.figure(figsize = (10, 3.0))
+_left = _figure.add_axes([0.06, 0.04, 0.2, 0.82])
+_right = _figure.add_axes([0.36, 0.2, 0.62, 0.55])
+_left.imshow(_seven, cmap = "Greys")
+_left.set_title('Label: "7"', fontsize = 13)
+_left.set_xticks([])
+_left.set_yticks([])
+_right.imshow(one_hot(_window).reshape(len(_window), 4).T, cmap = "Greys",
+              aspect = "auto")
+_right.set_yticks(range(4), list(BASES))
+_right.set_xticks(range(len(_window)), list(_window))
+_right.axvline(9.5, color = "darkorange", linestyle = "--", linewidth = 2)
+_right.set_title('Label: "donor"', fontsize = 13)
+plt.show()
+```
+
+::: {style="font-size: 75%;"}
+-   ***MNIST***: 70,000 images of handwritten digits (28 × 28 pixels), each
+    labeled 0–9 [@LeCun1998]
+-   ***One-hot encoding*** turns DNA into a tiny black-and-white image: 4 rows
+    (A, C, G, T) × 60 positions = **240 numbers**
+:::
+
+::: {.notes}
+3:30-4:30
+
+MNIST is the dataset everyone learns machine learning with: images of
+handwritten digits with their labels. An image is just a grid of numbers. We
+can turn a window of DNA into a grid of numbers too, with one-hot encoding:
+each base becomes four numbers, one of which is 1. Then recognizing a donor is
+like recognizing a 7. Students write one_hot in the exercise.
+:::
+
+# Splice sites {background-color="#1b3a5c"}
+
+## Splicing
+
+```{python}
+#| label: splicing
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 3.4
+
+_figure, _axes = plt.subplots(figsize = (10, 3.4))
+_exons = [(0, 2), (4.5, 6.5), (9, 11)]
+for _start, _end in _exons:
+    _axes.add_patch(plt.Rectangle((_start, 1.6), _end - _start, 0.6,
+                                  facecolor = "darkorange", edgecolor = "black"))
+_axes.plot([2, 4.5], [1.9, 1.9], color = "black", linewidth = 2)
+_axes.plot([6.5, 9], [1.9, 1.9], color = "black", linewidth = 2)
+for _x, _text, _ha in [(2.03, "GT", "left"), (4.47, "AG", "right"),
+                       (6.53, "GT", "left"), (8.97, "AG", "right")]:
+    _axes.text(_x, 2.05, _text, ha = _ha, va = "bottom", fontsize = 13,
+               fontweight = "bold", color = "firebrick")
+for _x, _text in [(2, "donor"), (4.5, "acceptor"), (6.5, "donor"),
+                  (9, "acceptor")]:
+    _axes.text(_x, 1.45, _text, ha = "center", va = "top", fontsize = 11,
+               color = "firebrick")
+for _x, _text in [(3.25, "intron"), (7.75, "intron")]:
+    _axes.text(_x, 1.75, _text, ha = "center", va = "top", fontsize = 11)
+_axes.annotate("", xy = (5.5, 0.75), xytext = (5.5, 1.15),
+               arrowprops = dict(arrowstyle = "-|>", color = "dimgray",
+                                 linewidth = 2))
+_axes.text(5.7, 0.95, "spliceosome cuts out the introns", va = "center",
+           fontsize = 11, color = "dimgray")
+for _i, (_start, _end) in enumerate(_exons):
+    _axes.add_patch(plt.Rectangle((3.5 + 1.4 * _i, 0), 1.4, 0.5,
+                                  facecolor = "darkorange", edgecolor = "black"))
+_axes.text(-0.1, 1.9, "pre-mRNA", ha = "right", va = "center", fontsize = 12)
+_axes.text(3.4, 0.25, "mRNA", ha = "right", va = "center", fontsize = 12)
+_axes.set_xlim(-1.6, 11.2)
+_axes.set_ylim(-0.2, 2.6)
+_axes.axis("off")
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 80%;"}
+-   ***Donor***: exon &rarr; intron ("EI"); almost always **GT** at the start of the
+    intron
+-   ***Acceptor***: intron &rarr; exon ("IE"); almost always **AG** at the end of the
+    intron
+-   But GT and AG are **everywhere**; the spliceosome must use more clues
+:::
+
+::: {.notes}
+4:30-5:30
+
+Quick refresher on splicing. The edges of introns are the splice sites. The
+GT-AG rule holds for about 99% of introns. But GT and AG each occur by chance
+about once every 16 bases, so they can't be the whole story.
+:::
+
+## The data
+
+::: {.incremental style="font-size: 82%;"}
+-   3,190 windows of 60 bases of primate DNA from GenBank,
+    collected by @Noordewier1990 to train some of the first neural networks
+    for DNA [@UCISplice1991]
+-   The junction is in the middle: positions -30 to -1, then +1 to +30
+-   Three labels: `EI` (donor), `IE` (acceptor), and `N` (neither, from random
+    places)
+-   **Cleaning**: Drop 15 windows with ambiguity codes (`N`, `R`, ...) and 185
+    **exact duplicates** → 2,990 windows
+-   Duplicates can end up in both the training and test sets: a model gets
+    them right by **memorizing** them (***data leakage***)
+:::
+
+::: {.notes}
+5:30-6:30
+
+The data set is a classic from the UCI Machine Learning Repository, from the
+group of Jude Shavlik at Wisconsin, who used it to train knowledge-based neural
+networks in 1990. Cleaning is the first challenge of the exercise. Data
+leakage is one of the most common mistakes in machine learning: if the test
+data overlap the training data, the test accuracy is too optimistic. (One
+sequence even appears twice with different labels!)
+:::
+
+## What do splice sites look like?
+
+```{python}
+#| label: frequencies
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 4.0
+
+_start, _end = 10, 40  # positions -20 to +10
+_figure, _all_axes = plt.subplots(2, 1, figsize = (10, 4.0), sharex = True)
+for _axes, _label in zip(_all_axes, ["EI", "IE"]):
+    _frequencies = base_frequencies(_label)[:, _start:_end]
+    _axes.imshow(_frequencies, cmap = "Blues", vmin = 0, vmax = 1,
+                 aspect = "auto")
+    _axes.axvline(29.5 - _start, color = "darkorange", linestyle = "--",
+                  linewidth = 2)
+    _axes.set_yticks(range(4), list(BASES))
+    _axes.set_title(f"{_label}: {LABELS[_label]}", fontsize = 12)
+_all_axes[-1].set_xticks(range(_end - _start), POSITION_LABELS[_start:_end],
+                         fontsize = 9)
+_all_axes[-1].set_xlabel("Position (darker = more common)")
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 80%;"}
+-   Donors: **(C/A)AG | GT(A/G)AGT**
+-   Acceptors: a C/T-rich ***polypyrimidine tract***, then **(C/T)AG |**
+:::
+
+::: {.notes}
+6:30-7:30
+
+Before any machine learning, look at the data. Donors: GT at +1 and +2, plus
+a weaker consensus around it: AG at the end of the exon, and A/G, A, G, T at
++3 to +6. Acceptors: AG at -2 and -1, usually with C before it, and a stretch
+rich in C and T before that. Students look at the full 60 positions in the
+notebook.
+:::
+
+# Neurons and networks {background-color="#1b3a5c"}
+
+## A neuron
+
+```{python}
+#| label: neuron
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 3.6
+
+_figure = plt.figure(figsize = (10, 3.6))
+_axes = _figure.add_axes([0.0, 0.0, 0.6, 1.0])
+_axes.set_xlim(0, 10)
+_axes.set_ylim(0, 6)
+_axes.axis("off")
+_inputs = [(1.0, 5.0, "$x_1$"), (1.0, 3.6, "$x_2$"), (1.0, 2.2, r"$\vdots$"),
+           (1.0, 0.8, "$x_n$")]
+for _x, _y, _text in _inputs:
+    _axes.text(_x, _y, _text, ha = "center", va = "center", fontsize = 18)
+    if _text != r"$\vdots$":
+        _axes.add_patch(FancyArrowPatch((_x + 0.4, _y), (5.0, 3.0),
+                                        arrowstyle = "-|>", mutation_scale = 15,
+                                        linewidth = 1.8, color = "dimgray",
+                                        shrinkB = 32))
+for _y, _text in [(4.5, "$w_1$"), (3.75, "$w_2$"), (1.3, "$w_n$")]:
+    _axes.text(3.0, _y, _text, ha = "center", va = "center", fontsize = 15,
+               color = "firebrick")
+_axes.add_patch(Circle((5.6, 3.0), 1.0, facecolor = "#dbe8f5",
+                       edgecolor = "steelblue", linewidth = 2.5))
+_axes.text(5.6, 3.0, r"$\Sigma + b$", ha = "center", va = "center",
+           fontsize = 17)
+_axes.add_patch(FancyArrowPatch((6.7, 3.0), (8.0, 3.0), arrowstyle = "-|>",
+                                mutation_scale = 15, linewidth = 1.8,
+                                color = "dimgray"))
+_axes.text(8.15, 3.0, "sigmoid", ha = "left", va = "center", fontsize = 15)
+_curve = _figure.add_axes([0.68, 0.2, 0.3, 0.65])
+_z = np.linspace(-8, 8, 200)
+_curve.plot(_z, 1 / (1 + np.exp(-_z)), color = "steelblue", linewidth = 2.5)
+_curve.set_xlabel("$z$ (weighted sum + bias)")
+_curve.set_ylabel("Output")
+_curve.set_title(r"$1 / (1 + e^{-z})$", fontsize = 13)
+_curve.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+::: {style="font-size: 80%;"}
+1.  Multiply each input by its ***weight***, add them up, and add a
+    ***bias***: $z = w_1 x_1 + \cdots + w_n x_n + b$
+2.  Squash $z$ into a number between 0 and 1: a probability
+:::
+
+::: {.notes}
+7:30-9:00
+
+A neuron is a weighted sum plus a squashing function. Positive weights are
+evidence for, negative weights are evidence against. With one-hot DNA, the
+weighted sum just adds one weight per position: the weight of the base that is
+actually there. Students write this function (neuron) in the exercise.
+:::
+
+## A position weight matrix is a neuron
+
+```{python}
+#| label: pwm
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 2.0
+
+_donor = np.ones(240)
+_other = np.ones(240)
+for _label, _sequence in windows:
+    if _label == "EI":
+        _donor += one_hot(_sequence)
+    else:
+        _other += one_hot(_sequence)
+_donor = (_donor.reshape(60, 4) / _donor.reshape(60, 4).sum(axis = 1,
+                                                            keepdims = True))
+_other = (_other.reshape(60, 4) / _other.reshape(60, 4).sum(axis = 1,
+                                                            keepdims = True))
+_weights = np.log(_donor / _other).T
+_start, _end = 10, 40
+_figure, _axes = plt.subplots(figsize = (10, 2.0))
+_axes.imshow(_weights[:, _start:_end], cmap = "RdBu_r", vmin = -2, vmax = 2,
+             aspect = "auto")
+_axes.axvline(29.5 - _start, color = "black", linestyle = "--", linewidth = 1)
+_axes.set_yticks(range(4), list(BASES))
+_axes.set_xticks(range(_end - _start), POSITION_LABELS[_start:_end],
+                 fontsize = 9)
+_axes.set_title("Weights for donors: log(frequency in donors / frequency in "
+                + "other windows)", fontsize = 11)
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 72%;"}
+-   Set each weight by **counting**: <span style="color: firebrick;">red</span>
+    = more common in donors, <span style="color: steelblue;">blue</span> = less
+    common
+-   Biologists call this a ***position weight matrix*** (***PWM***), and have
+    used it for decades to find binding sites and splice sites
+-   @Stormo1982 learned these weights with the ***perceptron*** algorithm (a
+    single neuron), to find where translation starts in *E. coli* genes
+:::
+
+::: {.notes}
+9:00-10:30
+
+Here's the key connection: a PWM is a single neuron. If we set each weight to
+the log ratio of frequencies, the neuron's output is the probability of a
+donor, if positions were independent. In 1982, Gary Stormo and colleagues used
+a perceptron, one of the earliest neural network algorithms, to learn weights
+like these for ribosome binding sites. In the notebook, students build this
+neuron and it gets about 96% accuracy at telling donors from other windows.
+(Colors capped at ±2; the weights for non-G at +1 and non-T at +2 go down to
+about -5.)
+:::
+
+## Neural networks
+
+```{python}
+#| label: network
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 4
+
+_figure, _axes = plt.subplots(figsize = (10, 4))
+_axes.set_xlim(-0.6, 3.9)
+_axes.set_ylim(-0.9, 5.6)
+_axes.axis("off")
+_layers = [np.linspace(0.2, 5.2, 8), np.linspace(0.9, 4.5, 5),
+           np.array([1.4, 2.7, 4.0])]
+_xs = [0.4, 1.7, 3.0]
+_colors = ["dimgray", "steelblue", "firebrick"]
+for _l in range(2):
+    for _y0 in _layers[_l]:
+        for _y1 in _layers[_l + 1]:
+            _axes.plot([_xs[_l], _xs[_l + 1]], [_y0, _y1], color = "lightgray",
+                       linewidth = 0.8, zorder = 1)
+for _x, _ys, _color in zip(_xs, _layers, _colors):
+    _axes.scatter([_x] * len(_ys), _ys, s = 260, facecolor = "white",
+                  edgecolor = _color, linewidth = 2, zorder = 2)
+for _y, _text in zip(_layers[2], ["N", "IE", "EI"]):
+    _axes.text(3.3, _y, _text, ha = "left", va = "center", fontsize = 14,
+               color = "firebrick", fontweight = "bold")
+for _x, _text in zip(_xs, ["Input layer\n(240 numbers)", "Hidden layer",
+                           "Output layer\n(probabilities)"]):
+    _axes.text(_x, -0.35, _text, ha = "center", va = "top", fontsize = 12)
+plt.show()
+```
+
+::: {style="font-size: 80%;"}
+-   Each hidden neuron combines **all** the inputs; hidden layers can learn
+    combinations, like "GT at +1, +2 **and** G at +5"
+-   With **no** hidden layer, each output neuron is a PWM
+:::
+
+::: {.notes}
+10:30-11:30
+
+A network stacks neurons in layers. Every neuron in a layer takes all the
+outputs of the previous layer as inputs. The output layer has one neuron per
+class, and their outputs are turned into probabilities that add up to 1.
+Hidden layers let the network represent interactions between positions. In
+the notebook, students train networks with no hidden layer, one hidden layer
+of 5, 20, or 100 neurons, and two hidden layers of 100.
+:::
+
+## Training: gradient descent
+
+```{python}
+#| label: gradient-descent
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 8
+#| fig-height: 3.4
+
+_w = np.linspace(-3, 3, 200)
+
+
+def _loss(_x):
+    return 0.25 * _x ** 2 + 0.6 * np.sin(1.3 * _x) + 1.5
+
+
+_steps = [2.6]
+for _i in range(8):
+    _slope = 0.5 * _steps[-1] + 0.78 * np.cos(1.3 * _steps[-1])
+    _steps.append(_steps[-1] - 0.7 * _slope)
+_figure, _axes = plt.subplots(figsize = (8, 3.4))
+_axes.plot(_w, _loss(_w), color = "black", linewidth = 2)
+_axes.plot(_steps, [_loss(_s) for _s in _steps], "o--", color = "firebrick",
+           markersize = 8, linewidth = 1.5)
+_axes.set_xlabel("A weight", fontsize = 18)
+_axes.set_ylabel("Loss (how wrong)", fontsize = 18)
+_axes.set_xticks([])
+_axes.set_yticks([])
+_axes.spines[["top", "right"]].set_visible(False)
+_figure.tight_layout()
+plt.show()
+```
+
+::: {.incremental style="font-size: 80%;"}
+-   Start with random weights &rarr; predict &rarr; measure the ***loss*** &rarr; nudge every
+    weight a little bit downhill &rarr; repeat
+-   ***Backpropagation*** calculates the slope for every weight at once
+    [@Rumelhart1986]; ***scikit-learn*** does it for us [@Pedregosa2011]
+:::
+
+::: {.notes}
+11:30-12:30
+
+Training is like walking downhill in the fog: you can only feel the slope
+under your feet, so you take small steps in the steepest downhill direction.
+The loss measures how wrong the predictions are. Real networks have
+thousands of weights, so the "hill" has thousands of dimensions, but the idea
+is the same. Backpropagation (1986) made this practical for multilayer
+networks. Students call MLPClassifier(...).fit(X, y) from scikit-learn.
+:::
+
+# Testing models {background-color="#1b3a5c"}
+
+## Training data, test data, and baselines
+
+::: {.incremental style="font-size: 82%;"}
+-   Split the data **before** building any models: a ***training set*** (75%)
+    to learn from, and a ***test set*** (25%) locked away to check them
+-   Accuracy means little on its own; compare to ***baselines***:
+    -   Predict the most common label (`N`) for every window
+    -   A simple **rule**: GT at +1, +2 → `EI`; else AG at -2, -1 → `IE`;
+        else `N`
+-   Does a neural network beat the rule? Does a **bigger** network do better?
+:::
+
+::: {.notes}
+12:30-13:30
+
+The test set is like a final exam that the model never sees while studying.
+Baselines keep us honest: about 55% of the windows are N, so a model that
+always says N is right 55% of the time without learning anything. The GT/AG
+rule is right about 9 times out of 10. Don't give away the answer to the last
+question; students find out in the exercise.
+:::
+
+## Overfitting and regularization
+
+```{python}
+#| label: overfitting
+#| echo: false
+#| eval: true
+#| fig-align: center
+#| fig-width: 9
+#| fig-height: 3.0
+
+_rng = np.random.default_rng(7)
+_x = np.sort(_rng.uniform(0, 1, 12))
+_truth = lambda _v: np.sin(2 * np.pi * _v) * 0.8
+_y = _truth(_x) + _rng.normal(0, 0.25, len(_x))
+_grid = np.linspace(0, 1, 300)
+_figure, _all_axes = plt.subplots(1, 2, figsize = (9, 3.0), sharey = True)
+for _axes, _degree, _title in [(_all_axes[0], 3, "Simple model"),
+                               (_all_axes[1], 11, "Complex model: overfit")]:
+    _fit = np.polynomial.Polynomial.fit(_x, _y, _degree)
+    _axes.plot(_grid, _truth(_grid), color = "gray", linestyle = ":",
+               linewidth = 2, label = "Truth")
+    _axes.plot(_grid, _fit(_grid), color = "firebrick", linewidth = 2,
+               label = "Model")
+    _axes.scatter(_x, _y, color = "black", zorder = 3, label = "Training data")
+    _axes.set_ylim(-2, 2)
+    _axes.set_title(_title, fontsize = 13)
+    _axes.set_xticks([])
+    _axes.set_yticks([])
+    _axes.set_xlabel("Predictor", fontsize = 16)
+_all_axes[0].legend(fontsize = 10, loc = "lower left")
+_all_axes[0].set_ylabel("Response", fontsize = 16)
+_figure.tight_layout()
+plt.show()
+```
+
+::: {style="font-size: 72%;"}
+-   A model with many weights can ***overfit***: memorize the training data,
+    noise and all, and do worse on new data
+-   ***Regularization*** penalizes large weights (`alpha` in scikit-learn)
+-   Same idea as choosing substitution models with AIC: extra parameters must
+    earn their keep
+:::
+
+::: {.notes}
+13:30-14:30
+
+The complex model goes through every training point, but it would make
+terrible predictions for new points. Neural networks with lots of hidden
+neurons can do the same thing. Regularization adds a penalty for large weights,
+so the network only uses a large weight if it helps a lot. In the exercise,
+students compare strong and weak regularization.
+:::
+
+## Opening the black box
+
+```{python}
+#| label: mutagenesis
+#| echo: false
+#| eval: true
+
+# Train a network with no hidden layer on all the clean windows, and see how
+# mutations change its probability that one donor window is a donor
+_X = np.array([one_hot(_s) for _s in sequences])
+_network = MLPClassifier(hidden_layer_sizes = (), alpha = 1.0, max_iter = 1000,
+                         random_state = 1).fit(_X, labels)
+_k = list(_network.classes_).index("EI")
+_donor = sequences[labels.index("EI")]
+
+
+def _p_donor(_sequence):
+    return _network.predict_proba(np.array([one_hot(_sequence)]))[0, _k]
+
+
+def _mutate(_sequence, _index, _base):
+    return _sequence[:_index] + _base + _sequence[_index + 1:]
+
+
+def _show(_sequence, _index = None):
+    # Show the bases at positions -14 to +8, with a bar at the junction, and
+    # the mutated base in red
+    _pieces = []
+    for _i in range(16, 38):
+        _base = _sequence[_i]
+        if _i == _index:
+            _base = f'<span style="color: firebrick;"><b>{_base}</b></span>'
+        _pieces.append(_base)
+        if _i == 29:
+            _pieces.append('<span style="color: darkorange;"><b>&#124;</b></span>')
+    return "<code>" + "".join(_pieces) + "</code>"
+
+
+_rows = [("No mutation", _donor, None)]
+for _name, _index in [("+1", 30), ("+5", 34), ("-14", 16)]:
+    _new_base = "C" if _donor[_index] != "C" else "A"
+    _rows.append((f"{_donor[_index]} → {_new_base} at {_name}",
+                  _mutate(_donor, _index, _new_base), _index))
+mutagenesis_table = (
+    "| Window (positions -14 to +8) | Mutation | P(donor) |\n|:--|:--|--:|\n"
+    + "\n".join(f"| {_show(_s, _i)} | {_name} | {_p_donor(_s):.2f} |"
+                for _name, _s, _i in _rows)
+)
+```
+
+::: {style="font-size: 75%;"}
+```{python}
+#| label: mutagenesis-table
+#| echo: false
+#| eval: true
+#| output: asis
+
+print(mutagenesis_table)
+```
+:::
+
+::: {style="font-size: 72%;"}
+-   ***In silico mutagenesis***: mutate each position of each test window, and
+    see how much the prediction drops
+-   Works for any model, however complicated; a big drop means the network
+    relies on that position
+:::
+
+::: {.notes}
+14:30-15:30
+
+Neural networks are called black boxes, but we can look inside, just like a
+geneticist: mutate and see what breaks. Mutating the G at +1 destroys the
+prediction; mutating a base far from the junction does almost nothing. In the
+exercise, the networks rediscover the textbook consensus of splice sites this
+way, and from their weights.
+:::
+
+# Limits {background-color="#1b3a5c"}
+
+## Harder problems
+
+::: {style="font-size: 70%;"}
+Human chromosome 19: 10,362 real donors vs. 104,049 GTs that are **not**
+donors, from the same 1,387 genes (train on one half of the chromosome, test
+on the other)
+:::
+
+::: {style="font-size: 75%;"}
+| Hidden layers | Accuracy | Real donors found | Calls that are real |
+|:--|:-:|:-:|:-:|
+| *(Never a donor)* | 0.910 | 0% | |
+| None | 0.955–0.959 | 56–61% | 90–91% |
+| 100, 100 | 0.967–0.968 | 73–76% | 88–90% |
+:::
+
+::: {.incremental style="font-size: 70%;"}
+-   **Accuracy can mislead**: "never a donor" is right 91% of the time!
+    Ask what fraction of the real sites a model finds
+-   With **hard** examples and **lots** of data, hidden layers start to help
+:::
+
+::: {.notes}
+15:30-17:00
+
+The N windows in the exercise come from random places, so most of them don't
+even have a GT or AG at the junction. In a real gene, every candidate has a
+GT or AG. I built a harder data set from every MANE gene on chromosome 19:
+windows around real donors, and around GTs in the same genes that aren't
+donors. Now a network that looks great by accuracy (about 96%) misses about 40%
+of the real donors. With these hard examples, and about 5,000 donors to learn
+from, hidden layers find more of the real donors (with about the same
+precision). I checked each network with three random starting weights; the
+ranges are in the table. (Same pattern for acceptors.) The lesson: match the complexity of the
+model to the problem and the amount of data.
+:::
+
+## Where deep learning shines
+
+::: {.incremental style="font-size: 82%;"}
+-   ***SpliceAI*** [@Jaganathan2019]: a ***deep*** network (dozens of layers)
+    that uses **10,000 bases** around each position to predict donors and
+    acceptors
+-   Trained on genes from some human chromosomes, and tested on the others
+-   Finds mutations far from the GT or AG that create or break splice sites,
+    and estimated that **9–11%** of disease-causing mutations in rare genetic
+    disorders act this way
+-   More data + more complex patterns (spread over long distances) →
+    **bigger networks help**
+:::
+
+::: {.notes}
+17:00-18:00
+
+Today's state of the art. SpliceAI is a deep residual convolutional network
+that reads 10,000 bases of flanking sequence. It was trained on GENCODE
+transcripts from some chromosomes and tested on the others (with paralogs
+excluded, to avoid leakage). Cryptic splice mutations, outside the GT/AG, turn
+out to cause a substantial fraction of rare genetic disease. With that much
+data and that much context, depth pays off.
+:::
+
+## A short history
+
+::: {style="font-size: 78%;"}
+-   **1982**: A perceptron (one neuron) finds translation start sites in
+    *E. coli* [@Stormo1982]
+-   **1986**: Backpropagation trains networks with hidden layers
+    [@Rumelhart1986]
+-   **1990**: Neural networks recognize splice sites, with **our data**
+    [@Noordewier1990]
+-   **1997**: GENSCAN, an HMM gene finder with splice-site models
+    [@Burge1997]
+-   **1998**: Convolutional networks read handwritten digits (MNIST)
+    [@LeCun1998]
+-   **2019**: SpliceAI predicts splicing from sequence with deep learning
+    [@Jaganathan2019]
+:::
+
+::: {.notes}
+18:00-19:00
+
+Neural networks in biology are not new: they go back over 40 years, and
+splice sites were one of the first applications. What's changed is the amount
+of data and computing power.
+:::
+
+## Summary
+
+::: {.incremental style="font-size: 80%;"}
+-   ***Supervised learning***: learn to predict labels from labeled examples
+-   A ***neuron*** is a weighted sum + bias, squashed; a **PWM is a neuron**;
+    a ***neural network*** stacks neurons in layers
+-   ***Training*** nudges the weights downhill on the loss
+-   **Clean** the data, watch for **leakage**, **test** on held-out data, and
+    beat **baselines**
+-   Bigger isn't always better: ***overfitting*** and ***regularization***
+-   We can open the black box (weights, ***in silico mutagenesis***)
+-   A great test accuracy doesn't guarantee good predictions on real data
+:::
+
+::: {.notes}
+19:00-19:45
+:::
+
+## In the exercise
+
+::: {.incremental style="font-size: 85%;"}
+1.  `clean_windows`: Drop ambiguous and duplicate windows
+2.  `rule_classifier`: A GT/AG baseline
+3.  `one_hot` and `neuron`: DNA &rarr; numbers &rarr; a neuron
+4.  `train_network`: Train networks with scikit-learn
+5.  `plot_accuracies`: Is bigger better?
+6.  `scan_gene`: Find the splice sites of *HBB*
+:::
+
+. . .
+
+::: {.callout-tip}
+## Watch for
+How many of the 87 GTs in *HBB* does your network think are donors?
+:::
+
+::: {.notes}
+19:45-20:30
+
+Hand off to the notebook. The cell that trains 10 networks takes 10-20
+seconds. Remind them the first cell needs their name.
+:::
+
+## Exercise
+
+1.  Log into [molab](https://molab.marimo.io/)
+2.  [Open the exercise in molab](https://molab.marimo.io/github/phyletica/intro-to-comp-bio/blob/main/notebooks/nb-11-machine-learning/machine_learning.py)
+3.  Click "Fork" button
+
+# References
+
+::: {#refs}
+:::
+
+## Acknowledgements
+
+I drafted and iterated on these slides in collaboration with
+Anthropic's Claude (Opus 5.5 model).
