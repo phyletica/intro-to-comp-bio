@@ -886,6 +886,12 @@ splice sites were one of the first applications. What's changed is the amount
 of data and computing power.
 :::
 
+# Resources {background-color="#1b3a5c"}
+
+## 3Blue1Brown
+
+[A beautiful series of short videos about neural networks](https://www.3blue1brown.com/?topic=neural-networks)
+
 ## Summary
 
 ::: {.incremental style="font-size: 80%;"}
