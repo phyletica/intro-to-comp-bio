@@ -1471,6 +1471,13 @@
     "text": "A short history\n\n\n1982: A perceptron (one neuron) finds translation start sites in E. coli (Stormo et al. 1982)\n1986: Backpropagation trains networks with hidden layers (Rumelhart et al. 1986)\n1990: Neural networks recognize splice sites, with our data (Noordewier et al. 1990)\n1997: GENSCAN, an HMM gene finder with splice-site models (Burge and Karlin 1997)\n1998: Convolutional networks read handwritten digits (MNIST) (LeCun et al. 1998)\n2019: SpliceAI predicts splicing from sequence with deep learning (Jaganathan et al. 2019)\n\n\n\n18:00-19:00\nNeural networks in biology are not new: they go back over 40 years, and splice sites were one of the first applications. What’s changed is the amount of data and computing power."
   },
   {
+    "objectID": "slides/topic-15-machine-learning.html#blue1brown",
+    "href": "slides/topic-15-machine-learning.html#blue1brown",
+    "title": "Machine learning",
+    "section": "3Blue1Brown",
+    "text": "3Blue1Brown\nA beautiful series of short videos about neural networks"
+  },
+  {
     "objectID": "slides/topic-15-machine-learning.html#summary",
     "href": "slides/topic-15-machine-learning.html#summary",
     "title": "Machine learning",
